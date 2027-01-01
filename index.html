@@ -7,11 +7,12 @@
 <title>소설 번역기</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#191013);--ink:light-dark(#21161a,#f1e6e9);--sub:light-dark(#705b62,#b39ea5);--line:light-dark(#e3d5da,#43303a);--band:light-dark(#6d1331,#4a0d22);--hot:light-dark(#b3124a,#ff86a8);--fs:18px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#21161a;--sub:#705b62;--line:#e3d5da;--band:#6d1331;--hot:#b3124a;--good:#16703a;--alert:#ffe9ef;--fs:18px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#191013;--ink:#f1e6e9;--sub:#b39ea5;--line:#43303a;--band:#4a0d22;--hot:#ff86a8;--good:#7fd6a0;--alert:#4b1426}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191013;--ink:#f1e6e9;--sub:#b39ea5;--line:#43303a;--band:#4a0d22;--hot:#ff86a8;--good:#7fd6a0;--alert:#4b1426}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans KR',system-ui,sans-serif;overflow-x:clip}
-.w{max-width:960px;margin:auto;padding-inline:18px}
+.w{max-width:960px;margin:auto;padding-left:18px;padding-right:18px}
 button,input,select,textarea{font:inherit;color:inherit}
 button,select{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
@@ -24,6 +25,12 @@ textarea{resize:vertical;line-height:1.5}
 </style>
 </head>
 <body>
+<p id="jsErr" role="alert" hidden style="margin:0;padding:14px 18px;background:#6d1331;color:#fff"></p>
+<script>
+/* 옛 브라우저용: 이 부분은 옛 문법으로만 쓴다 */
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};
+window.onerror=function(m){if(window.started||/ResizeObserver/.test(m))return;var b=document.getElementById('jsErr'),v=(navigator.userAgent.match(/Chrom\w*\/(\d+)/)||[])[1];b.hidden=false;b.textContent='이 브라우저에서 번역기를 시작하지 못했습니다. 브라우저 앱을 업데이트하거나 크롬에서 열어 주세요. ('+m+(v?', 엔진 '+v:'')+')'};
+</script>
 <style>
 header{background:var(--band);color:#fff}
 header .w{display:flex;align-items:center;gap:20px;min-height:60px}
@@ -32,7 +39,7 @@ header a{color:#f3cdd9;text-decoration:none;padding:17px 2px 14px;border-bottom:
 header a[aria-current]{color:#fff;border-color:#fff;font-weight:700}header :focus-visible{outline-color:#fff}
 </style>
 <header><nav class="w"><b>소설 번역기</b><a href="#lib">서재</a><a href="#work">번역</a></nav></header>
-<p id="noNet" role="alert" hidden style="margin:0;padding:14px 18px;background:light-dark(#ffe9ef,#4b1426);font-weight:500">지금 화면에서는 인터넷 연결이 막혀 있어 키 확인과 번역이 되지 않습니다. 앱 안의 미리보기라면 파일을 내려받은 뒤 PC 크롬에서 열어 주세요.</p>
+<p id="noNet" role="alert" hidden style="margin:0;padding:14px 18px;background:var(--alert);font-weight:500">지금 화면에서는 인터넷 연결이 막혀 있어 키 확인과 번역이 되지 않습니다. 앱 안의 미리보기라면 파일을 내려받은 뒤 PC 크롬에서 열어 주세요.</p>
 
 <style>
 h1{font:700 34px/1.1 'Gowun Batang',serif;margin:28px 0 14px}
@@ -43,10 +50,13 @@ h1{font:700 34px/1.1 'Gowun Batang',serif;margin:28px 0 14px}
 .bk{padding:0;border:0;background:none;text-align:start;min-height:0;border-radius:6px}
 .bk>strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 .cv{display:block;position:relative;aspect-ratio:2/3;border-radius:3px 7px 7px 3px;overflow:hidden;background:var(--a);color:#fff;box-shadow:0 1px 2px #0004,0 8px 18px #0003}
-.cv::before{content:'';position:absolute;inset:0 auto 0 0;width:7%;background:#0003;border-right:1px solid #fff3}
-.cv svg{position:absolute;inset:auto 0 0 0;width:100%;height:58%}
-.cv i{position:absolute;inset:9% 8% auto 15%;font:700 clamp(13px,1em,19px)/1.3 'Gowun Batang',serif;font-style:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.cv u{position:absolute;inset:auto 8% 5% 15%;font-size:13px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv::before{content:'';position:absolute;top:0;right:auto;bottom:0;left:0;width:7%;background:#0003;border-right:1px solid #fff3}
+.cv svg{position:absolute;top:auto;right:0;bottom:0;left:0;width:100%;height:58%}
+.cv i{position:absolute;top:9%;right:8%;bottom:auto;left:15%;font:700 clamp(13px,1em,19px)/1.3 'Gowun Batang',serif;font-style:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cv u{position:absolute;top:auto;right:8%;bottom:5%;left:15%;font-size:13px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@supports not (top:max(1px,2px)){.w{padding:0 18px}}
+@supports not (padding-inline:0){.row>*,.bar>*,.tabs>*,#rdBot>*,#rdTop>*,#ed .row>*{margin:0 8px 8px 0}header a{margin-left:18px}}
+@supports not (aspect-ratio:1){.cv::after{content:'';display:block;padding-top:150%}}
 .meter{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--hot)}
 #empty{display:grid;justify-items:start;gap:14px;padding:30px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px}
@@ -77,7 +87,7 @@ h1{font:700 34px/1.1 'Gowun Batang',serif;margin:28px 0 14px}
 <ol id="toc"></ol>
 <style>
 #bmL{list-style:none;margin:0;padding:0}#bmL li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
-#bmL li>button:first-child{text-align:start;padding-block:8px}#bmL small{display:block;font-size:14px;color:var(--sub)}#bmL b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}
+#bmL li>button:first-child{text-align:start;padding-top:8px;padding-bottom:8px}#bmL small{display:block;font-size:14px;color:var(--sub)}#bmL b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}
 #txPrev{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}#txPrev dl{margin:10px 0}#txPrev dt{color:var(--sub);font-size:14px;text-decoration:line-through}#txPrev dd{margin:0 0 12px}
 </style>
 <details id="dBm"><summary id="bmS">책갈피</summary><ul id="bmL"></ul><p class="note" id="bmE">읽기 화면 오른쪽 위의 책갈피 모양을 누르면 여기에 모입니다.</p></details>
@@ -163,7 +173,7 @@ details label{display:block;margin:10px 0 4px;font-weight:500}
 </div>
 <style>
 .kr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin-bottom:8px}.kr .st{grid-column:1/-1;font-size:14px;font-weight:500;color:var(--sub)}
-.st[data-s=yes]{color:light-dark(#16703a,#7fd6a0)!important}.st[data-s=bad]{color:var(--hot)!important}
+.st[data-s=yes]{color:var(--good)!important}.st[data-s=bad]{color:var(--hot)!important}
 </style>
 <details id="dKey"><summary>API 키와 모델</summary>
 <label for="kf">Firecrawl 키 (페이지 가져오기)</label><div class="kr"><input class="key" id="kf" type="password" autocomplete="off" placeholder="fc-…"><span class="st" role="status"></span></div>
@@ -181,7 +191,7 @@ details label{display:block;margin:10px 0 4px;font-weight:500}
 <details id="dSet"><summary>번역 지침과 원문 기준</summary>
 <label for="names">고유명사와 말투 메모</label>
 <textarea id="names" rows="3" placeholder="예: Okita = 오키타&#10;A는 B에게 반말, B는 A에게 존댓말"></textarea>
-<p class="note">일본 작품의 이름은 중국어 글에서도 일본어 이름(犬夜叉 → 이누야샤)으로 적도록 항상 지시합니다. 다르게 적고 싶은 이름은 위 칸에 적으면 그대로 따릅니다.</p>
+<p class="note">기본 지침에는 일본 작품의 이름을 중국어 글에서도 일본어 이름(犬夜叉 → 이누야샤)으로 적는 규칙이 들어 있습니다. 다르게 적고 싶은 이름은 위 칸에 적으면 됩니다.</p>
 <label for="guide">번역 지침</label>
 <textarea id="guide" rows="12"></textarea>
 <button id="reset">기본 지침으로 되돌리기</button>
@@ -196,23 +206,23 @@ details label{display:block;margin:10px 0 4px;font-weight:500}
 </section>
 
 <style>
-#rd{position:fixed;inset:0;z-index:9;--p:#fff;--pi:#1d1719;--ps:#7c6d72;--pl:#e6dcdf;background:var(--p);color:var(--pi);touch-action:pan-y}
+#rd{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;--p:#fff;--pi:#1d1719;--ps:#7c6d72;--pl:#e6dcdf;background:var(--p);color:var(--pi);touch-action:pan-y}
 #rd[data-t=sepia]{--p:#f3e6cb;--pi:#3d2c1a;--ps:#806a4d;--pl:#ddcba6}#rd[data-t=night]{--p:#121113;--pi:#c9c2c4;--ps:#8d8387;--pl:#353034}
 #rd button,#rd select{background:var(--p);border-color:var(--pl)}#rd .on{border-color:var(--pi);box-shadow:inset 0 0 0 1px var(--pi)}
-#rdHead,#rdFoot{position:absolute;inset-inline:22px;font-size:13px;color:var(--ps);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rdHead{top:14px}#rdFoot{bottom:12px;text-align:center}
-#rdPage{position:absolute;inset:50px 22px 44px;max-width:1040px;margin:auto;overflow:hidden;outline:0;cursor:default}
+#rdHead,#rdFoot{position:absolute;left:22px;right:22px;font-size:13px;color:var(--ps);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rdHead{top:14px}#rdFoot{bottom:12px;text-align:center}
+#rdPage{position:absolute;top:50px;right:22px;bottom:44px;left:22px;max-width:1040px;margin:auto;overflow:hidden;outline:0;cursor:default}
 #rdIn{font:400 var(--rs)/var(--rl) 'Gowun Batang',serif;height:100%;column-fill:auto}
 #rd[data-f=sans] #rdIn{font-family:'IBM Plex Sans KR',sans-serif}
 #rdIn p{margin:0 0 .45em;text-indent:1em;overflow-wrap:anywhere;orphans:1;widows:1}#rdIn h2{font-size:1.35em;line-height:1.4;margin:0 0 1.6em;padding-top:1.2em;text-wrap:balance}
 #rdIn .un{color:var(--ps)}#rdIn .br{text-align:center;text-indent:0;margin:1.2em 0;color:var(--ps)}
 #rdIn .ask{font:16px/1.6 'IBM Plex Sans KR',sans-serif;text-indent:0;color:var(--ps)}
-#rd.scroll #rdPage{inset:0;max-width:none;overflow-y:auto}#rd.scroll #rdIn{height:auto;max-width:720px;margin:auto;padding:56px 22px 90px}#rd.scroll #rdHead,#rd.scroll #rdFoot{display:none}
+#rd.scroll #rdPage{top:0;right:0;bottom:0;left:0;max-width:none;overflow-y:auto}#rd.scroll #rdIn{height:auto;max-width:720px;margin:auto;padding:56px 22px 90px}#rd.scroll #rdHead,#rd.scroll #rdFoot{display:none}
 #rdHead{right:60px}#rd #rdMk{position:absolute;top:0;right:10px;width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--ps)}#rdMk svg{display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.5}#rdMk[aria-pressed=true]{color:#d93a6e!important}#rdMk[aria-pressed=true] svg{fill:currentColor}
-#rdEd{position:absolute;inset:0 0 auto;background:#6d1331;color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 14px;font-size:15px}#rd #rdEd button{background:#fff;color:#6d1331;border:0;flex:none}#rd.edit #rdIn p[data-i]{cursor:pointer;text-decoration:underline dotted var(--ps);text-underline-offset:5px}
+#rdEd{position:absolute;top:0;right:0;bottom:auto;left:0;background:#6d1331;color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 14px;font-size:15px}#rd #rdEd button{background:#fff;color:#6d1331;border:0;flex:none}#rd.edit #rdIn p[data-i]{cursor:pointer;text-decoration:underline dotted var(--ps);text-underline-offset:5px}
 .tools{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#ed{position:fixed;inset:auto 0 0;z-index:12;max-height:85vh;overflow:auto;background:var(--bg);color:var(--ink);border-top:3px solid var(--hot);padding:16px 0 18px;box-shadow:0 -10px 30px #0005}#edO{margin:0 0 10px;color:var(--sub);font-size:15px;max-height:26vh;overflow:auto;overflow-wrap:anywhere}#edT{font:400 18px/1.7 'Gowun Batang',serif}
-#ed .row{position:sticky;bottom:-18px;background:var(--bg);margin:0;padding:10px 0 12px}#edW label{display:flex;gap:9px;align-items:flex-start;padding:9px 0 0;font-size:15px;overflow-wrap:anywhere}#edW input{flex:none;width:20px;height:20px;accent-color:#d93a6e;margin-top:2px}#toast{position:fixed;inset:auto 16px 84px;z-index:14;margin:auto;max-width:520px;background:#21161a;color:#fff;border:1px solid #6d4a57;border-radius:10px;padding:12px 16px;box-shadow:0 6px 24px #0006}
-#rdTop,#rdBot{position:absolute;inset-inline:0;background:var(--p);padding:8px 14px;display:flex;gap:8px;align-items:center}#rdTop{top:0;border-bottom:1px solid var(--pl)}#rdBot{bottom:0;border-top:1px solid var(--pl);flex-wrap:wrap;padding-bottom:12px}
+#ed{position:fixed;top:auto;right:0;bottom:0;left:0;z-index:12;max-height:85vh;overflow:auto;background:var(--bg);color:var(--ink);border-top:3px solid var(--hot);padding:16px 0 18px;box-shadow:0 -10px 30px #0005}#edO{margin:0 0 10px;color:var(--sub);font-size:15px;max-height:26vh;overflow:auto;overflow-wrap:anywhere}#edT{font:400 18px/1.7 'Gowun Batang',serif}
+#ed .row{position:sticky;bottom:-18px;background:var(--bg);margin:0;padding:10px 0 12px}#edW label{display:flex;gap:9px;align-items:flex-start;padding:9px 0 0;font-size:15px;overflow-wrap:anywhere}#edW input{flex:none;width:20px;height:20px;accent-color:#d93a6e;margin-top:2px}#toast{position:fixed;top:auto;right:16px;bottom:84px;left:16px;z-index:14;margin:auto;max-width:520px;background:#21161a;color:#fff;border:1px solid #6d4a57;border-radius:10px;padding:12px 16px;box-shadow:0 6px 24px #0006}
+#rdTop,#rdBot{position:absolute;left:0;right:0;background:var(--p);padding:8px 14px;display:flex;gap:8px;align-items:center}#rdTop{top:0;border-bottom:1px solid var(--pl)}#rdBot{bottom:0;border-top:1px solid var(--pl);flex-wrap:wrap;padding-bottom:12px}
 #rdTop strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 #rdPrev,#rdNext{padding:0 10px}#rdBot input{flex:1 1 60px;accent-color:#d93a6e;height:44px}#rdNo{min-width:54px;text-align:end;font-size:14px}
 #rdSet{flex-basis:100%;display:grid;gap:8px}#rdSet div{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:8px;align-items:center}#rdSet button{padding:0 6px}
@@ -267,6 +277,10 @@ const RULE=`번역하는 것:
 - 성행위 자체를 노골적으로 묘사하는데, 순화하거나 빼지 않고는 옮길 수 없는 줄`;
 const DEF={guide:GUIDE,rule:RULE};
 
+/* 기본 지침을 바탕으로 한 글에서 빠졌던 이름 규칙을 한 번만 되살린다 */
+const BASE='- 일본어 고유명사는 널리 쓰이는 서브컬처 표기를 우선하고, 불확실하면 실제 발음에 가깝게 적는다.';
+const giveBack=v=>v.includes(OLDLINE)?v.replace(OLDLINE,NEWLINE):v.includes(BASE)&&!v.includes(NEWLINE.split('\n')[0])?v.replace(BASE,BASE+'\n'+NEWLINE):v;
+
 /* 설정 */
 const ls={get(k){try{return localStorage.getItem('ntr-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ntr-'+k,v)}catch{}}};
 const FIELDS=['url','raw','names','guide','rule','mc','mg','slow','deep'];
@@ -286,7 +300,7 @@ const CHK={kf:k=>['https://api.firecrawl.dev/v2/team/credit-usage',{authorizatio
  kg:k=>['https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{'x-goog-api-key':k}]};
 async function check(kind,k){
  if(!k)return;if(k[0]==='{'){KS.set(k,{s:'bad',m:'JSON 파일 내용은 쓸 수 없습니다. AI Studio에서 만든 키를 넣어 주세요.'});badge();return}KS.set(k,{s:'wait'});badge();let o;
- try{const[u,h]=CHK[kind](k),q=await fetch(u,{headers:h,signal:AbortSignal.timeout(20000)}),j=await q.json().catch(()=>({})),m=String(j.error?.message||j.error||'');
+ try{const[u,h]=CHK[kind](k),q=await fetch(u,{headers:h,signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined}),j=await q.json().catch(()=>({})),m=String(j.error?.message||j.error||'');
   if(q.ok){o={s:'yes'};
    if(kind==='kf'){const n=j.data?.remainingCredits;if(n!=null)o.m=`남은 크레딧 ${Number(n).toLocaleString()}`}
    if(kind==='kg'&&j.models?.length)o.models=new Set(j.models.map(x=>String(x.name).replace('models/','')))}
@@ -310,7 +324,8 @@ $('kgAdd').onclick=()=>addG().focus();
 $('chk').onclick=async()=>{$('chk').disabled=true;rest.clear();await checkAll();$('chk').disabled=false};
 $('keep').onchange=()=>{ls.set('keep',$('keep').checked?'1':'0');keys()};
 $('wipe').onclick=()=>{$('kf').value=$('kc').value='';$('kgs').replaceChildren();addG();KS.clear();keys();badge()};
-for(const k of FIELDS){const v=ls.get(k);if(v!==null)$(k).value=v;else if(DEF[k])$(k).value=DEF[k];if(k==='guide'&&$(k).value.includes(OLDLINE)){$(k).value=$(k).value.replace(OLDLINE,NEWLINE);ls.set(k,$(k).value)}$(k).addEventListener('input',()=>ls.set(k,$(k).value))}
+for(const k of FIELDS){const v=ls.get(k);if(v!==null)$(k).value=v;else if(DEF[k])$(k).value=DEF[k];if(v!==null&&k==='guide'&&!ls.get('rulesBack')){const t=giveBack(v);if(t!==v){$(k).value=t;ls.set(k,t)}}$(k).addEventListener('input',()=>ls.set(k,$(k).value))}
+ls.set('rulesBack','1');
 $('auto').checked=ls.get('auto')!=='0';$('auto').onchange=()=>ls.set('auto',$('auto').checked?'1':'0');
 if(ls.get('range')==='one')$('one').checked=true;
 $('one').onchange=$('full').onchange=()=>ls.set('range',$('one').checked?'one':'full');
@@ -329,7 +344,7 @@ const bsay=t=>{$('bMsg').textContent=t||'';$('bMsg').hidden=!t};
 const twice=(b,ask,f)=>{let t=0,was;b.onclick=()=>{if(t){clearTimeout(t);t=0;b.textContent=was;f()}else{was=b.textContent;b.textContent=ask;t=setTimeout(()=>{t=0;b.textContent=was},4000)}}};
 
 /* 책 하나: {id,title,author,chapters:[{name,lines,tr,raw,by,rd}],cur,pos:{c,l},at} */
-let W=null,els=[],ctl=null,books=[];
+let W=null,els=[],ctl=null,books=[],loaded=false;
 const C=()=>W.chapters[W.cur];
 const count=c=>{let n=0,d=0;c.lines.forEach((l,i)=>{if(l!=='***'){n++;if(c.tr[i]||c.raw?.[i])d++}});return[n,d]};
 const info=w=>({id:w.id,title:w.title,author:w.author||'',at:w.at||0,cur:w.cur||0,pos:w.pos||null,bm:w.bm||[],names:w.chapters.map(c=>c.name),st:w.chapters.map(c=>[...count(c),c.rd?1:0])});
@@ -343,15 +358,15 @@ const get=async id=>{const w=await idb('readonly',s=>s.get(id));return w&&w!==tr
 const all=async()=>{const a=await idb('readonly',s=>s.getAll());return Array.isArray(a)?a.map(fix):[]};
 /* 다시 번역하다 끊겼으면 예전 번역으로 되살린다 */
 const mend=c=>{if(!c.bak)return;for(const i in c.bak.tr)if(!c.tr[i]&&!c.raw[i]){c.tr[i]=c.bak.tr[i];if(c.bak.by[i])c.by[i]=1}delete c.bak};
-function fix(w){for(const c of w.chapters){c.tr??={};c.raw??={};c.by??={};c.ed??={};mend(c)}w.bm??=[];return w}
+function fix(w){for(const c of w.chapters){if(c.tr==null)c.tr={};if(c.raw==null)c.raw={};if(c.by==null)c.by={};if(c.ed==null)c.ed={};mend(c)}if(w.bm==null)w.bm=[];return w}
 let stored=true;
 async function save(w=W){
- if(!w)return;w.bm??=[];w.at=Date.now();ls.set('last',w.id);stored=!!await idb('readwrite',s=>s.put(w));
+ if(!w)return;if(w.bm==null)w.bm=[];w.at=Date.now();ls.set('last',w.id);stored=!!await idb('readwrite',s=>s.put(w));
  const i=books.findIndex(b=>b.id===w.id),m=info(w);if(i<0)books.push(m);else books[i]=m;
  cloud.touch(w);place()}
 
 const cloud={touch(){},part(){},whole(){},async fresh(id,mine){return mine},async start(){navigator.storage?.persist?.().catch(()=>{})},async drop(){}};
-const place=()=>$('where').textContent=stored?'번역과 읽던 위치가 이 브라우저에 저장됩니다. 방문 기록을 지우면 함께 지워질 수 있으니 가끔 백업해 두세요.':'이 브라우저에 저장하지 못했습니다. 저장 공간이나 시크릿 모드인지 확인해 주세요.';
+const place=()=>$('where').textContent=!loaded?'서재를 여는 중입니다.':stored?'번역과 읽던 위치가 이 브라우저에 저장됩니다. 방문 기록을 지우면 함께 지워질 수 있으니 가끔 백업해 두세요.':'이 브라우저에 저장하지 못했습니다. 저장 공간이나 시크릿 모드인지 확인해 주세요.';
 $('bkSave').onclick=async()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({ntr:1,books:await all()})],{type:'application/json'}));a.download='novel-library-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('bkLoad').onclick=()=>$('bkFile').click();
 $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -542,12 +557,6 @@ function prompt(c,ids,g){
 ${$('guide').value}
 </지침>
 ${$('names').value.trim()?`\n<고유명사와 말투 메모>\n${$('names').value}\n</고유명사와 말투 메모>\n`:''}${before.length?`\n<바로 앞부분: 말투와 표기를 맞추는 참고용, 다시 출력하지 않음>\n${before.join('\n')}\n</바로 앞부분>\n`:''}
-<이름 표기: 지침이나 바로 앞부분과 다르면 이것을 따른다>
-- <고유명사와 말투 메모>에 있는 이름은 적힌 그대로 쓴다.
-- 중국어나 영어로 쓰인 글이라도 일본 작품의 인물·지명·기술 이름은 일본어 이름으로 되돌려 적는다. (犬夜叉 → 이누야샤, 杀生丸 → 셋쇼마루, 七宝 → 싯포. 견야차, 살생환, 칠보처럼 한자음으로 읽지 않는다)
-- 한국 한자음은 원래 중국 인물과 지명에만 쓴다.
-</이름 표기>
-
 <출력 형식>
 - 원문의 각 줄은 [번호]로 시작한다. 같은 번호를 붙여 한 줄씩 번역한다: [번호] 번역문
 - 줄을 합치거나 나누거나 빠뜨리지 않는다. 번역문 외의 설명은 쓰지 않는다.
@@ -583,7 +592,7 @@ async function pass(w,c,my,ai,todo,mark,g){
   const res=await ai(prompt(c,ids,g),my.signal,show);
   if(my.signal.aborted)return why;
   const{r,raw,no}=show(res.text),got=Object.keys(r).map(Number).sort((a,b)=>a-b);
-  if(res.truncated&&got.length>1)delete r[got.at(-1)];
+  if(res.truncated&&got.length>1)delete r[got[got.length-1]];
   for(const i in r)if(c.ed[i])delete r[i];
   Object.assign(c.tr,r);if(g)for(const i in r)c.by[i]=1;
   for(const i of raw)c.raw[i]=mark;for(const i of no)c.raw[i]=2;
@@ -654,7 +663,7 @@ function memo(a,b,o){
  const old=o&&new RegExp(`(^|[\\n/])[^\\S\\n]*${esc(o)}\\s*=\\s*[^\\n/]*`);
  if(old&&old.test(v))v=v.replace(old,(m,p)=>p+(p==='/'?' ':'')+line+(p==='/'||/\/$/.test(m)?' ':''));
  else if(!v.includes(line))v=v.split('\n').filter(l=>!l.startsWith(`‘${a}’`)).join('\n').replace(/\s+$/,'')+(v.trim()?'\n':'')+line;
- n.value=v;ls.set('names',v)}
+n.value=v;ls.set('names',v)}
 let edT=0;
 function edWords(){
  if(!ED)return;const{ci,i}=ED,o=W.chapters[ci].tr[i]||'',v=$('edT').value.trim(),was=new Map([...document.querySelectorAll('#edW input')].map(x=>[x.dataset.k,x.checked]));
@@ -774,10 +783,10 @@ const meter=p=>{const s=el('span','meter'),i=el('i');i.style.width=p*100+'%';s.a
 async function refresh(){
  const by=new Map();for(const w of await all())by.set(hid(w.id),info(w));
  if(cloud.list)for(const[h,m]of cloud.list){const o=by.get(h);if(m.del){if(!o||o.at<=m.at)by.delete(h)}else if(!o||m.at>o.at)by.set(h,m)}
- books=[...by.values()];shelf()}
+ books=[...by.values()];loaded=true;shelf()}
 function shelf(){
  const q=$('q').value.trim().toLowerCase(),s=$('sort').value,list=books.filter(m=>(m.title+' '+m.author).toLowerCase().includes(q)).sort((a,b)=>s==='title'?a.title.localeCompare(b.title,'ko'):b.at-a.at);
- $('empty').hidden=!!books.length;$('find').hidden=books.length<2;
+ $('empty').hidden=!loaded||!!books.length;$('find').hidden=books.length<2;
  $('grid').replaceChildren(...list.map(m=>{const b=el('button','bk');b.append(cover(m),el('strong','',m.title),el('span','note',state(m)),meter(pct(m)));b.onclick=()=>pickBook(m.id,'book');return b}));
  if(books.length&&!list.length)$('grid').append(el('p','note','찾는 책이 없습니다.'));
  const r=books.filter(m=>m.pos).sort((a,b)=>b.at-a.at)[0];$('resume').hidden=!r||!!q;
@@ -889,6 +898,8 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('pagehide',()=>{if(posT&&W)idb('readwrite',s=>s.put(W))});
 $('dKey').open=!key('kc')&&!key('kg');checkAll();
+window.started=true;route();
+setTimeout(()=>{if(!loaded)$('where').textContent='서재 저장소가 열리지 않습니다. 이 사이트를 연 다른 탭을 닫거나, 시크릿 모드가 아닌지 확인해 주세요.'},6000);
 (async()=>{
  const id=ls.get('last'),w=id&&await get(id);if(w&&!W){W=w;draw()}
  await refresh();route();cloud.start()})();
